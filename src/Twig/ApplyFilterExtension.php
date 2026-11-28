@@ -6,6 +6,7 @@ use Twig\{
     Environment,
     TwigFunction
 };
+use Twig\Error\RuntimeError;
 use Twig\Extension\AbstractExtension;
 
 class ApplyFilterExtension extends AbstractExtension
@@ -24,6 +25,14 @@ class ApplyFilterExtension extends AbstractExtension
         mixed $parameters = null,
         bool $skipChangeParameters = false
     ): string {
+        $isValidName = preg_match('~^[a-zA-Z_][a-zA-Z0-9_]*$~', $name) === 1;
+        $filter = $env->getFilter($name);
+        if (!$isValidName || $filter === null) {
+            $message = sprintf('Unknown filter "%s" in apply_filter.', $name);
+
+            throw new RuntimeError($message);
+        }
+
         $context = ['value' => $value];
 
         $template = sprintf('{{ value | %s }}', $name);
@@ -33,7 +42,8 @@ class ApplyFilterExtension extends AbstractExtension
             if (is_array($parameters) && !$skipChangeParameters) {
                 $index = 0;
                 foreach ($parameters as $parameter) {
-                    $context['context_' . $index] = $parameter;
+                    $key = 'context_' . $index;
+                    $context[$key] = $parameter;
 
                     if ($contextArguments === null) {
                         $contextArguments = 'context_' . $index;
