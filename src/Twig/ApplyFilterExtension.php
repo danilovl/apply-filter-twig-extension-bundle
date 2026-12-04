@@ -36,6 +36,7 @@ class ApplyFilterExtension extends AbstractExtension
         $context = ['value' => $value];
 
         $template = sprintf('{{ value | %s }}', $name);
+
         if ($parameters !== null) {
             $contextArguments = null;
 

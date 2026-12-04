@@ -15,9 +15,10 @@ class ApplyExtensionTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->twig = new Environment(new FilesystemLoader, [
+        $options = [
             'cache' => __DIR__ . '/../../var/cache/twig-test',
-        ]);
+        ];
+        $this->twig = new Environment(new FilesystemLoader, $options);
 
         $this->twig->addExtension(new ApplyFilterExtension);
     }
